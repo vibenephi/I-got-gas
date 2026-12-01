@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0053e2">
+<title>I Got Gas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Barlow:wght@400;600&display=swap">
+<style>
+/* VOICE: quick, friendly, glanceable at a red light.
+   IDEA: a pump-price board in your pocket.
+   PICTURE: the cheapest price, big, at the top; then one tidy row per station.
+   COLOUR and TYPE: Walmart-ish blue bar, yellow price digits accent, white list; Oswald numbers, Barlow text.
+   LAYOUT: one column, sticky blue header with grade tabs and a city picker, sorted list below. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1319);--ink:light-dark(#141a22,#eef1f5);--mute:light-dark(#5a6472,#9aa4b2);--line:light-dark(#e6e9ee,#232a34);--blue:#0053e2;--yel:#ffc220;--chip:light-dark(#f1f3f6,#1b212b);--link:light-dark(#0047c2,#9db8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font:600 26px/1 Oswald,Impact,sans-serif;margin:0;letter-spacing:.3px}
+.where{font-size:13px;opacity:.9;text-align:right}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px}
+.tabs button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#fff;font:600 15px Barlow,sans-serif}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.pick{display:flex;gap:8px;margin-top:8px}
+select{flex:1;min-height:44px;font:600 16px Barlow,sans-serif;border:0;border-radius:10px;padding:0 10px;background:#fff;color:#141a22}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.best{margin:14px 16px 4px;border-radius:16px;background:#141a22;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none}
+.best .k{font-size:13px;opacity:.8}
+.best .n{font-weight:600;font-size:16px;margin-top:2px}
+.best .a{font-size:14px;opacity:.85}
+.big{font:600 46px/1 Oswald,Impact,sans-serif;color:var(--yel);white-space:nowrap}
+.big sup,.p sup{font-size:.45em;vertical-align:.95em}
+ul{list-style:none;margin:6px 0 0;padding:0}
+li a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:64px}
+li a:active{background:var(--chip)}
+.p{font:600 26px/1 Oswald,Impact,sans-serif;width:3.6em;white-space:nowrap}
+.p.none{font:400 14px Barlow,sans-serif;color:var(--mute)}
+.nm{font-weight:600;font-size:17px}
+.ad{font-size:14px;color:var(--mute)}
+.tgs{margin-top:3px}
+.tg{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:0 5px;margin-right:4px;background:var(--chip);color:var(--mute)}
+.tg.low{background:#1d7a3a;color:#fff}
+.age{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+.go{display:block;font-size:13px;font-weight:600;color:var(--link)}
+.empty{padding:24px 16px;color:var(--mute)}
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px;font-size:14px}
+.keep label{display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;white-space:nowrap}
+.keep input{width:20px;height:20px;accent-color:var(--yel);margin:0}
+.keep button{margin-left:auto;min-height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.6);border-radius:10px;background:transparent;color:#fff;font:600 15px Barlow,sans-serif}
+.saved{font-size:13px;opacity:.85;min-height:1.2em;margin-top:2px}
+footer{padding:18px 16px calc(env(safe-area-inset-bottom) + 24px);font-size:13px;color:var(--mute)}
+footer a{color:var(--link)}
+@media(min-width:700px){main,footer{max-width:640px;margin:0 auto}header .in{max-width:640px;margin:0 auto}}
+@media(prefers-reduced-motion:no-preference){.big{animation:in .5s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="top"><h1>I Got Gas</h1><div class="where">Herriman · Riverton · Bluffdale<br>South Jordan · West Jordan</div></div>
+    <div class="tabs" role="group" aria-label="Fuel grade">
+      <button type="button" data-g="Unleaded" aria-pressed="true">Regular</button>
+      <button type="button" data-g="Mid-Grade" aria-pressed="false">Mid</button>
+      <button type="button" data-g="Premium" aria-pressed="false">Premium</button>
+      <button type="button" data-g="Diesel" aria-pressed="false">Diesel</button>
+    </div>
+    <div class="pick">
+      <select id="city" aria-label="City"><option value="">All cities</option><option>Herriman</option><option>Riverton</option><option>Bluffdale</option><option>South Jordan</option><option>West Jordan</option></select>
+      <select id="brand" aria-label="Brand"><option value="">All brands</option></select>
+    </div>
+    <div class="keep">
+      <label><input type="checkbox" id="top"> Only 5 cheapest</label>
+      <label><input type="checkbox" id="keep"> Remember</label>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div class="saved" id="saved" role="status"></div>
+  </div>
+</header>
+<main>
+  <a class="best" id="best" href="#"></a>
+  <ul id="list"></ul>
+</main>
+<footer>
+  Prices checked Dec 1, 2026 (West Jordan added that afternoon), from each company's website (Walmart, Maverik, Costco, Sam's Club, 7-Eleven, Murphy). Holiday and Chevron don't post prices online, so theirs are driver reports from <a href="https://www.gasbuddy.com">GasBuddy</a>. "Members" means a Costco or Sam's Club membership is needed. Tap any station for directions, and check the pump before you fill up.
+</footer>
+<script id="data" type="application/json">[{"brand":"Walmart","name":"Walmart","addr":"5056 W 13400 S","city":"Herriman","prices":{"Unleaded":3.049,"Mid-Grade":3.249,"Premium":3.449,"Diesel":5.139},"at":"2026-12-01"},{"brand":"Maverik","name":"Maverik","addr":"4604 W 12600 S","city":"Herriman","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"5566 W Herriman Main St","city":"Herriman","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"12480 S 5600 W","city":"Herriman","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T00:50:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"14749 S Academy Pkwy","city":"Herriman","prices":{"Unleaded":2.899,"Mid-Grade":3.299,"Premium":3.499,"Diesel":5.279},"at":"2026-12-01T00:50:00-07:00"},{"brand":"Chevron","name":"Chevron","addr":"15027 S Academy Pkwy","city":"Herriman","prices":{"Unleaded":3.04,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T05:58:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"6382 W 13400 S","city":"Herriman","prices":{"Unleaded":3.08,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T00:58:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"5013 W Rosecrest Dr","city":"Herriman","prices":{"Unleaded":3.08,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T00:58:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"5625 W 13100 S","city":"Herriman","prices":{"Unleaded":3.24,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T16:58:00-07:00","gb":true,"note":"Cash price; card may cost more."},{"brand":"Chevron","name":"Chevron","addr":"5487 W 11800 S","city":"Herriman","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T19:58:00-07:00","gb":true},{"brand":"Walmart","name":"Walmart","addr":"13502 Hamilton View Rd (pumps at 3823 W 13400 S)","city":"Riverton","prices":{"Unleaded":3.049,"Mid-Grade":3.249,"Premium":3.449,"Diesel":5.089},"at":"2026-12-01"},{"brand":"Maverik","name":"Maverik","addr":"2707 W 12600 S","city":"Riverton","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":null},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"4077 W 13400 S","city":"Riverton","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Costco","name":"Costco","addr":"13126 S Eagles Flight Rd","city":"Riverton","prices":{"Unleaded":2.859,"Mid-Grade":null,"Premium":3.299,"Diesel":null},"at":"2026-12-01T00:47:00-07:00","member":true},{"brand":"7-Eleven","name":"7-Eleven","addr":"4076 W 13400 S","city":"Riverton","prices":{"Unleaded":3.059,"Mid-Grade":3.459,"Premium":3.659,"Diesel":5.149},"at":"2026-12-01T00:50:00-07:00"},{"brand":"Murphy USA","name":"Murphy Express","addr":"13443 S Hamilton View Rd","city":"Riverton","prices":{"Unleaded":3.059,"Mid-Grade":3.339,"Premium":3.589,"Diesel":5.149},"at":"2026-12-01T00:55:00-07:00"},{"brand":"Holiday","name":"Holiday","addr":"4185 W 12600 S","city":"Riverton","prices":{"Unleaded":3.06,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:58:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"1327 W 12600 S","city":"Riverton","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:58:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"3978 W Innovation Dr","city":"Riverton","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T17:58:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"3728 W 12600 S","city":"Riverton","prices":{"Unleaded":null,"Mid-Grade":null,"Premium":null,"Diesel":null},"gb":true},{"brand":"Maverik","name":"Maverik","addr":"13970 S Redwood Rd","city":"Bluffdale","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"15835 S Redwood Rd","city":"Bluffdale","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T00:50:00-07:00"},{"brand":"Holiday","name":"Holiday","addr":"15235 S Porter Rockwell Blvd","city":"Bluffdale","prices":{"Unleaded":null,"Mid-Grade":null,"Premium":null,"Diesel":null},"gb":true},{"brand":"Walmart","name":"Walmart","addr":"3590 W South Jordan Pkwy","city":"South Jordan","prices":{"Unleaded":2.859,"Mid-Grade":3.059,"Premium":3.259,"Diesel":5.139},"at":"2026-12-01"},{"brand":"Costco","name":"Costco","addr":"3571 W 10400 S","city":"South Jordan","prices":{"Unleaded":2.899,"Mid-Grade":null,"Premium":3.399,"Diesel":5.299},"at":"2026-12-01T00:47:00-07:00","member":true},{"brand":"Maverik","name":"Maverik","addr":"11792 S 3600 W","city":"South Jordan","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"10419 S 2700 W","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"10429 S 1300 W","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"9780 S Redwood Rd","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T00:42:00-07:00"},{"brand":"Sam's Club","name":"Sam's Club","addr":"11278 S Jordan Gtwy","city":"South Jordan","prices":{"Unleaded":2.859,"Mid-Grade":null,"Premium":3.399,"Diesel":5.299},"at":"2026-12-01T00:50:00-07:00","member":true},{"brand":"7-Eleven","name":"7-Eleven","addr":"5203 W Daybreak Pkwy","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":null},"at":"2026-12-01T00:50:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"3694 W 11400 S","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T00:50:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"10420 S 4000 W","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":null},"at":"2026-12-01T00:50:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"2680 W South Jordan Pkwy","city":"South Jordan","prices":{"Unleaded":2.999,"Mid-Grade":3.349,"Premium":3.649,"Diesel":5.499},"at":"2026-12-01T00:50:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"11366 S Redwood Rd","city":"South Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T00:50:00-07:00"},{"brand":"Holiday","name":"Holiday","addr":"11415 S Redwood Rd","city":"South Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T15:58:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"10419 S 4000 W","city":"South Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:58:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"1033 W South Jordan Pkwy","city":"South Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T14:58:00-07:00","gb":true},{"brand":"Sam's Club","name":"Sam's Club","addr":"7571 S 3800 W","city":"West Jordan","prices":{"Unleaded":2.899,"Mid-Grade":null,"Premium":3.399,"Diesel":null},"at":"2026-12-01T14:05:00-07:00","member":true},{"brand":"Murphy USA","name":"Murphy Express","addr":"3853 W Campus View Dr","city":"West Jordan","prices":{"Unleaded":3.349,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T14:05:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"1298 W 7800 S","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.499},"at":"2026-12-01T14:09:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"7812 Highlands Loop Rd","city":"West Jordan","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":5.459},"at":"2026-12-01T14:09:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"2714 W 9000 S","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.599},"at":"2026-12-01T14:09:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"3985 W 7800 S","city":"West Jordan","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":5.459},"at":"2026-12-01T14:09:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"5647 W 9000 S","city":"West Jordan","prices":{"Unleaded":3.379,"Mid-Grade":3.629,"Premium":3.879,"Diesel":5.459},"at":"2026-12-01T14:09:00-07:00"},{"brand":"Maverik","name":"Maverik","addr":"3232 W 7800 S","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.649,"Premium":3.899,"Diesel":5.479},"at":"2026-12-01T14:09:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"3731 W Jordan Landing Blvd","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.699,"Premium":3.949,"Diesel":5.499},"at":"2026-12-01T14:05:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"7953 S Airport Rd","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T14:05:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"6990 S Redwood Rd","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T14:05:00-07:00"},{"brand":"7-Eleven","name":"7-Eleven","addr":"1680 W 7000 S","city":"West Jordan","prices":{"Unleaded":3.399,"Mid-Grade":3.749,"Premium":4.049,"Diesel":5.499},"at":"2026-12-01T14:05:00-07:00"},{"brand":"Holiday","name":"Holiday","addr":"3191 W 7800 S","city":"West Jordan","prices":{"Unleaded":3.05,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T14:11:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"6995 S 1300 W","city":"West Jordan","prices":{"Unleaded":3.06,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:11:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"1316 W 9000 S","city":"West Jordan","prices":{"Unleaded":3.06,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T14:11:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"1317 W 7800 S","city":"West Jordan","prices":{"Unleaded":3.06,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:11:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"4464 W Copper Hills Pkwy","city":"West Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-12-01T09:11:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"2730 W 7800 S","city":"West Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T21:11:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"8166 S Highway 111","city":"West Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:11:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"7020 S Redwood Rd","city":"West Jordan","prices":{"Unleaded":3.23,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:11:00-07:00","gb":true},{"brand":"Chevron","name":"Chevron","addr":"3963 W 9000 S","city":"West Jordan","prices":{"Unleaded":3.39,"Mid-Grade":null,"Premium":null,"Diesel":null},"at":"2026-11-30T20:11:00-07:00","gb":true},{"brand":"Holiday","name":"Holiday","addr":"4783 W 6200 S","city":"West Jordan","prices":{"Unleaded":null,"Mid-Grade":null,"Premium":null,"Diesel":null},"gb":true},{"brand":"Holiday","name":"Holiday","addr":"6221 W 7800 S","city":"West Jordan","prices":{"Unleaded":null,"Mid-Grade":null,"Premium":null,"Diesel":null},"gb":true}]</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+let grade = 'Unleaded', city = '', brand = '', top = false;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (p, gb) => { if (gb) return '$' + p.toFixed(2); const s = p.toFixed(3); return '$' + s.slice(0, -1) + '<sup>' + s.slice(-1) + '</sup>'; };
+const age = t => {
+  if (!t) return '';
+  const d = new Date(t.length > 10 ? t : t + 'T12:00:00'), m = (Date.now() - d) / 60000;
+  if (t.length <= 10 || m > 2880) return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return m < 60 ? Math.max(1, Math.round(m)) + 'm ago' : Math.round(m / 60) + 'h ago';
+};
+const maps = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name.replace(/ \(.*\)/, '') + ' ' + s.addr + ' ' + s.city + ' UT');
+const bsel = document.getElementById('brand');
+[...new Set(D.map(s => s.brand))].sort().forEach(b => { const o = document.createElement('option'); o.textContent = b; bsel.append(o); });
+
+function render() {
+  const rows = D.filter(s => (!city || s.city === city) && (!brand || s.brand === brand));
+  const has = rows.filter(s => s.prices[grade] != null).sort((a, b) => a.prices[grade] - b.prices[grade]);
+  const no = rows.filter(s => s.prices[grade] == null);
+  const lo = has[0];
+  const best = document.getElementById('best');
+  if (lo) {
+    best.href = maps(lo); best.style.display = '';
+    best.innerHTML = `<div><div class="k">Cheapest ${esc(grade === 'Unleaded' ? 'regular' : grade.toLowerCase())}${city ? ' in ' + esc(city) : ''}</div><div class="n">${esc(lo.name)}${lo.member ? ' · members' : ''}</div><div class="a">${esc(lo.addr)}, ${esc(lo.city)}</div></div><div class="big">${money(lo.prices[grade], lo.gb)}</div>`;
+  } else best.style.display = 'none';
+  const li = s => {
+    const p = s.prices[grade];
+    const tags = (p != null && lo && p === lo.prices[grade] ? '<span class="tg low">Lowest</span>' : '') + (s.member ? '<span class="tg">Members</span>' : '') + (s.gb ? '<span class="tg">Driver report</span>' : '');
+    return `<li><a href="${maps(s)}"><span class="p${p == null ? ' none' : ''}">${p == null ? (s.gb ? 'No report' : 'Not sold') : money(p, s.gb)}</span><span><div class="nm">${esc(s.name)}</div><div class="ad">${esc(s.addr)}, ${esc(s.city)}${s.note ? ' · ' + esc(s.note) : ''}</div>${tags ? '<div class="tgs">' + tags + '</div>' : ''}</span><span class="age">${esc(age(s.at))}<span class="go">Go ›</span></span></a></li>`;
+  };
+  const shown = top ? has.slice(0, 5) : has.concat(no);
+  document.getElementById('list').innerHTML = shown.length ? shown.map(li).join('') + (top && has.length > 5 ? '<li class="empty">Showing the 5 cheapest of ' + (has.length + no.length) + ' stations. Uncheck "Only 5 cheapest" to see all.</li>' : '') : '<li class="empty">No stations match.</li>';
+}
+
+const KEY = 'igotgas-settings', keep = document.getElementById('keep'), csel = document.getElementById('city'), note = document.getElementById('saved');
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  clear() { try { localStorage.removeItem(KEY); } catch (e) {} }
+};
+const label = () => [city || 'All cities', brand || 'All brands', document.querySelector('.tabs button[data-g="' + grade + '"]').textContent].concat(top ? ['5 cheapest'] : []).join(' · ');
+const tbox = document.getElementById('top');
+function show() {
+  for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-pressed', String(x.dataset.g === grade));
+  csel.value = city; bsel.value = brand; tbox.checked = top;
+  render();
+}
+function changed() {
+  render();
+  if (keep.checked) { store.set({ city, brand, grade, top }); note.textContent = 'Saved: ' + label(); }
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  grade = b.dataset.g;
+  for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-pressed', String(x === b));
+  changed();
+});
+csel.addEventListener('change', e => { city = e.target.value; changed(); });
+bsel.addEventListener('change', e => { brand = e.target.value; changed(); });
+tbox.addEventListener('change', () => { top = tbox.checked; changed(); });
+keep.addEventListener('change', () => {
+  if (keep.checked) note.textContent = store.set({ city, brand, grade, top }) ? 'Saved: ' + label() + '. You\'ll see this next time.' : 'This browser won\'t let the page save settings.';
+  else { store.clear(); note.textContent = 'Settings won\'t be remembered.'; }
+});
+document.getElementById('reset').addEventListener('click', () => {
+  store.clear(); keep.checked = false; city = ''; brand = ''; grade = 'Unleaded'; top = false;
+  show(); note.textContent = 'Reset to all cities, all brands, regular, all stations.';
+});
+const saved = store.get();
+if (saved) {
+  const cities = [...csel.options].map(o => o.value), brands = [...bsel.options].map(o => o.value);
+  if (cities.includes(saved.city)) city = saved.city;
+  if (brands.includes(saved.brand)) brand = saved.brand;
+  if (['Unleaded','Mid-Grade','Premium','Diesel'].includes(saved.grade)) grade = saved.grade;
+  top = saved.top === true;
+  keep.checked = true; note.textContent = 'Showing your saved settings: ' + label();
+}
+show();
+}
+</script>
+</body>
+</html>
